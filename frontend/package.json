@@ -2,7 +2,7 @@
   "name": "frontend",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H 127.0.0.1",
     "build": "next build",
     "start": "next start"
   },
@@ -15,6 +15,7 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@fontsource-variable/lexend": "^5.3.1",
     "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

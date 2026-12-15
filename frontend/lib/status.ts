@@ -6,15 +6,25 @@ export function daysLeft(expiry: string, today = new Date()): number | null {
   return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / 86_400_000);
 }
 
+export const isUrgent = (expiry: string) => {
+  const days = daysLeft(expiry);
+  return days !== null && days <= SOON_DAYS;
+};
+
 export function status(expiry: string) {
   const days = daysLeft(expiry);
-  if (days === null) return { days, label: 'Tanpa tanggal', tone: 'bg-slate-100 text-slate-600' };
-  if (days < 0) return { days, label: `Lewat ${-days} hari`, tone: 'bg-red-100 text-red-700' };
-  if (days <= SOON_DAYS) return { days, label: days === 0 ? 'Hari ini' : `${days} hari lagi`, tone: 'bg-amber-100 text-amber-800' };
-  return { days, label: `${days} hari lagi`, tone: 'bg-emerald-100 text-emerald-700' };
+  if (days === null) return null;
+  if (days < 0) return { label: `Lewat ${-days} hari`, tone: 'bg-red-50 text-red-700' };
+  if (days <= SOON_DAYS) return { label: days === 0 ? 'Hari ini' : `${days} hari lagi`, tone: 'bg-amber-50 text-amber-800' };
+  return { label: 'Aktif', tone: 'bg-emerald-50 text-emerald-700' };
 }
 
-/** File kalender (.ics) dengan pengingat 30 hari sebelumnya. Nomor dokumen tidak disertakan. */
+export const formatDate = (expiry: string) =>
+  expiry
+    ? new Date(`${expiry}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+    : '–';
+
+/** File kalender (.ics) dengan pengingat 30 hari sebelumnya. Nomor tidak disertakan. */
 export function calendarFile(id: string, title: string, expiry: string): string {
   const day = (offset: number) => {
     const d = new Date(`${expiry}T00:00:00Z`);

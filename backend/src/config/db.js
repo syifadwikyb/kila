@@ -5,7 +5,7 @@ import { env } from './env.js';
 export const pool = new pg.Pool({
   connectionString: env.databaseUrl,
   max: 5,
-  idleTimeoutMillis: 30_000,
+  idleTimeoutMillis: 300_000,
   connectionTimeoutMillis: 15_000, // Neon bisa butuh waktu untuk "bangun"
 });
 pool.on('error', (err) => console.error('Koneksi database terputus:', err.message));
@@ -20,7 +20,7 @@ export async function transaction(work) {
     await client.query('COMMIT');
     return result;
   } catch (err) {
-    await client.query('ROLLBACK').catch(() => {});
+    await client.query('ROLLBACK').catch(() => { });
     throw err;
   } finally {
     client.release();
