@@ -1,4 +1,6 @@
 import { env } from './config/env.js';
 import { app } from './app.js';
 
-app.listen(env.port, env.host, () => console.log(`API Kila di http://localhost:${env.port}`));
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`API Kila di http://localhost:${PORT}`);
+});
