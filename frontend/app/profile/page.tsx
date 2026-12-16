@@ -4,6 +4,11 @@ import { useAccess } from '@/components/Gate';
 import { PinInput } from '@/components/PinInput';
 import { api, errorText } from '@/lib/api';
 
+function toggleTheme() {
+  const dark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('kila-theme', dark ? 'dark' : 'light'); } catch { }
+}
+
 export default function Profile() {
   const { access, refresh } = useAccess();
   const [form, setForm] = useState<'set' | 'off'>();
@@ -33,7 +38,7 @@ export default function Profile() {
   const post = (path: string) => api(path, 'POST').then(refresh).catch((e) => setError(errorText(e)));
 
   return (
-    <div className="mx-auto max-w-md space-y-4">
+    <div className="mx-auto space-y-4">
       <h1 className="text-xl font-semibold">Profil</h1>
       <section className="card space-y-3">
         <div>
@@ -61,6 +66,15 @@ export default function Profile() {
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         {message && <p className="text-sm text-brand">{message}</p>}
       </section>
+
+      <section className="card flex items-center justify-between gap-3">
+        <div>
+          <h2 className="font-semibold">Tema</h2>
+          <p className="text-sm text-stone-500">Mode terang atau gelap</p>
+        </div>
+        <button type="button" className="btn-ghost" onClick={toggleTheme}>Ganti</button>
+      </section>
+
       {access.online && <button className="btn-ghost" onClick={() => post('/access/forget')}>Keluarkan perangkat ini</button>}
     </div>
   );

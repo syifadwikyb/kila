@@ -10,7 +10,6 @@ export const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '4mb' }));
 
-// Tanpa kode akses, hanya terima alamat lokal.
 app.use((req, res, next) => {
   const host = req.get('x-forwarded-host') || req.get('host') || '';
   if (!process.env.ACCESS_CODE && !/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)) {

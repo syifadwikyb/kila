@@ -30,7 +30,7 @@ export default function Categories() {
     }
 
     return (
-        <div className="mx-auto max-w-xl space-y-4">
+        <div className="space-y-4">
             <h1 className="text-xl font-semibold">Kategori</h1>
             <form onSubmit={add} className="flex gap-2">
                 <input className="input" placeholder="Kategori baru" aria-label="Kategori baru" maxLength={40}
@@ -38,11 +38,16 @@ export default function Categories() {
                 <button className="btn shrink-0" disabled={!name.trim()}>Tambah</button>
             </form>
             {(error || problem) && <p role="alert" className="text-sm text-red-700">{error || problem}</p>}
-            <ul className="card divide-y divide-stone-100 !py-1">
+            <ul className="space-y-3">
                 {data?.categories.map((c) => (
-                    <li key={c.id} className="flex items-center gap-1 py-2">
-                        <Link href={`/category/${c.id}`} className="min-w-0 flex-1 truncate py-1 font-medium">{c.name}</Link>
-                        <span className="mr-2 text-sm text-stone-400">{data.entries.filter((e) => e.categoryId === c.id).length}</span>
+                    <li key={c.id} className="card flex items-center gap-3 !rounded-3xl !p-4">
+                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-stone-100 font-semibold uppercase">
+                            {c.name.charAt(0)}
+                        </span>
+                        <Link href={`/category/${c.id}`} className="min-w-0 flex-1">
+                            <span className="block truncate font-semibold">{c.name}</span>
+                            <span className="text-sm text-stone-500">{data.entries.filter((e) => e.categoryId === c.id).length} data</span>
+                        </Link>
                         <button className="rounded-full p-2 text-stone-500 hover:bg-stone-100" aria-label={`Edit ${c.name}`} onClick={() => rename(c)}>
                             <Icon name="edit" className="h-4 w-4" />
                         </button>

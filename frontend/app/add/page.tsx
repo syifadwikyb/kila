@@ -17,7 +17,7 @@ function AddEntry() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-md space-y-4">
+    <div className="mx-auto space-y-4">
       <h1 className="text-xl font-semibold">Tambah data</h1>
       {error && <p role="alert" className="card text-red-700">{error}</p>}
       <div className="card">

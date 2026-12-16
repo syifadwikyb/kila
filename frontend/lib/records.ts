@@ -1,15 +1,15 @@
 export type Category = { id: string; name: string };
 export type Entry = {
-    id: string; categoryId: string | null; name: string; issuer: string; number: string;
+    id: string; categoryId: string | null; name: string; number: string;
     expiry: string; hasImage: boolean; updatedAt: string;
 };
 
-export const titleOf = (e: Entry) => e.name || e.issuer || 'Tanpa nama';
+export const titleOf = (e: Entry) => e.name || 'Tanpa nama';
 export const imageUrl = (e: Entry) => `/api/records/${e.id}/image?v=${e.updatedAt}`;
 
-/** "BCA 1234567890 a.n. Budi" */
+/** "1234567890 a.n. Budi" */
 export const nameAndNumber = (e: Entry) =>
-    [e.issuer, e.number, e.name && `a.n. ${e.name}`].filter(Boolean).join(' ');
+    [e.number, e.name && `a.n. ${e.name}`].filter(Boolean).join(' ');
 
 export const maskNumber = (n: string) => (n.length > 4 ? `•••• ${n.slice(-4)}` : '••••');
 

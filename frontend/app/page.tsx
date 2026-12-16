@@ -6,42 +6,60 @@ import { Icon } from '@/components/Icon';
 import { daysLeft, isUrgent } from '@/lib/status';
 import { useData } from '@/lib/useData';
 
+type Filter = 'all' | 'soon' | 'late';
+
 export default function Home() {
   const { data, error, reload } = useData();
   const [search, setSearch] = useState('');
-  const [query, setQuery] = useState(''); useEffect(() => { const t = setTimeout(() => setQuery(search), 1000); return () => clearTimeout(t); }, [search]); const term = search.trim() ? query.trim().toLowerCase() : '';
-  const found = data?.entries.filter((e) => {
-    const category = data.categories.find((c) => c.id === e.categoryId)?.name ?? '';
-    return [e.name, e.issuer, e.number, category].join(' ').toLowerCase().includes(term);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
+
+  useEffect(() => {
+    const t = setTimeout(() => setQuery(search), 1000);
+    return () => clearTimeout(t);
+  }, [search]);
+  const term = search.trim() ? query.trim().toLowerCase() : '';
+
+  const entries = data?.entries ?? [];
+  const isLate = (expiry: (typeof entries)[number]['expiry']) => (daysLeft(expiry) ?? 0) < 0;
+  const groups = {
+    all: entries,
+    soon: entries.filter((e) => isUrgent(e.expiry) && !isLate(e.expiry)),
+    late: entries.filter((e) => isLate(e.expiry)),
+  };
+  const found = groups[filter].filter((e) => {
+    const category = data?.categories.find((c) => c.id === e.categoryId)?.name ?? '';
+    return [e.name, e.number, category].join(' ').toLowerCase().includes(term);
   });
-  const late = data?.entries.filter((e) => (daysLeft(e.expiry) ?? 0) < 0).length ?? 0;
-  const soon = (data?.entries.filter((e) => isUrgent(e.expiry)).length ?? 0) - late;
-  const stats: [string, number, string][] = [
-    ['Total data', data?.entries.length ?? 0, 'text-ink'],
-    ['Segera habis', soon, soon ? 'text-amber-800' : 'text-ink'],
-    ['Sudah lewat', late, late ? 'text-red-700' : 'text-ink'],
-  ];
+
+  const chips: [Filter, string][] = [['all', 'Semua'], ['soon', 'Segera habis'], ['late', 'Sudah lewat']];
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-semibold md:hidden">Kila</h1>
-      <dl className="card grid grid-cols-3 divide-x divide-stone-200 !px-0">
-        {stats.map(([label, n, tone]) => (
-          <div key={label} className="px-3 text-center">
-            <dd className={`text-2xl font-semibold ${tone}`}>{n}</dd>
-            <dt className="text-xs text-stone-500">{label}</dt>
-          </div>
-        ))}
-      </dl>
+    <div className="space-y-4">
+      <header className="flex items-baseline gap-2">
+        <h1 className="text-3xl font-bold tracking-tight">Kila</h1>
+        <span className="text-sm text-stone-500">{entries.length} data</span>
+      </header>
+
       <div className="relative">
         <Icon name="search" className="absolute top-3.5 left-4 h-5 w-5 text-stone-400" />
-        <input className="input !pl-12" type="search" placeholder="Cari semua data..." aria-label="Cari"
-          value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input className="input !rounded-full !border-0 !bg-white !py-3 !pl-12 shadow-sm" type="search"
+          placeholder="Cari semua data..." aria-label="Cari" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
+
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {chips.map(([key, label]) => (
+          <button key={key} onClick={() => setFilter(key)} aria-pressed={filter === key}
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium shadow-sm transition ${filter === key ? 'bg-brand text-white' : 'bg-white text-stone-600'}`}>
+            {label} <span className="opacity-70">{groups[key].length}</span>
+          </button>
+        ))}
+      </div>
+
       {error && <p role="alert" className="card text-red-700">{error}</p>}
       {!data && !error && <p className="text-stone-400">Memuat...</p>}
-      {data && (term
-        ? <EntryList entries={found!} categories={data.categories} reload={reload} empty="Tidak ditemukan." />
+      {data && (term || filter !== 'all'
+        ? <EntryList entries={found} categories={data.categories} reload={reload} empty="Tidak ditemukan." />
         : (
           <section className="space-y-3">
             <h2 className="font-semibold">Kategori</h2>

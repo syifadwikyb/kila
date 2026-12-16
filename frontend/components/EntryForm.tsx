@@ -7,7 +7,7 @@ export function EntryForm({ entry, categories, defaultCategory, onSaved, onCance
     entry?: Entry; categories: Category[]; defaultCategory?: string; onSaved: () => void; onCancel: () => void;
 }) {
     const [values, setValues] = useState({
-        name: entry?.name ?? '', issuer: entry?.issuer ?? '', number: entry?.number ?? '',
+        name: entry?.name ?? '', number: entry?.number ?? '',
         expiry: entry?.expiry ?? '', categoryId: entry ? entry.categoryId ?? '' : defaultCategory ?? '',
     });
     // undefined = tidak diubah, null = dihapus, teks = foto baru
@@ -45,7 +45,6 @@ export function EntryForm({ entry, categories, defaultCategory, onSaved, onCance
             </label>
             {preview && <button type="button" className="text-sm text-red-700 underline" onClick={() => setImage(null)}>Hapus foto</button>}
             <label className="block"><span className="label">Nama</span><input className="input" maxLength={100} {...bind('name')} /></label>
-            <label className="block"><span className="label">Bank / Penerbit</span><input className="input" maxLength={60} {...bind('issuer')} /></label>
             <label className="block"><span className="label">Nomor</span><input className="input" maxLength={60} autoComplete="off" {...bind('number')} /></label>
             <label className="block"><span className="label">Kategori</span>
                 <select className="input" {...bind('categoryId')}>
@@ -53,6 +52,11 @@ export function EntryForm({ entry, categories, defaultCategory, onSaved, onCance
                     {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select></label>
             <label className="block"><span className="label">Berlaku sampai</span><input className="input" type="date" {...bind('expiry')} /></label>
+            {values.expiry && (
+                <button type="button" className="text-xs text-stone-500 underline" onClick={() => setValues({ ...values, expiry: '' })}>
+                    Tanpa tanggal berlaku
+                </button>
+            )}
             <p className="text-xs text-stone-500">Semua boleh kosong. Jangan simpan PIN, CVV, atau OTP.</p>
             {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
             <div className="flex gap-2">

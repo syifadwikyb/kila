@@ -16,7 +16,6 @@ function parse(body = {}) {
         categoryId: body.categoryId ? uuid(body.categoryId) : null,
         fields: {
             name: text(body.name, 'nama'),
-            issuer: text(body.issuer, 'bank/penerbit', 60),
             number: text(body.number, 'nomor', 60),
             expiry,
         },

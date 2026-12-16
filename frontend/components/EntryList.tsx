@@ -51,32 +51,31 @@ function EntryCard({ entry, category, onDetail, onEdit, onDelete }: {
 }) {
     const [shown, setShown] = useState(false);
     return (
-        <article className="card space-y-3 !p-3">
-            <div className="flex items-center gap-2">
-                <span className="mr-auto truncate rounded-full bg-stone-100 px-3 py-1 text-xs font-medium">{category || 'Tanpa kategori'}</span>
-                <IconButton icon={shown ? 'eyeOff' : 'eye'} label={shown ? 'Tutup nomor' : 'Tampilkan nomor'} onClick={() => setShown(!shown)} />
-                <IconButton icon="edit" label="Edit" onClick={onEdit} />
-                <IconButton icon="detail" label="Detail" onClick={onDetail} />
-                <IconButton icon="trash" label="Hapus" onClick={onDelete} danger />
-            </div>
-            <div className="flex gap-3.5">
+        <article className="card space-y-3">
+            <div className="flex items-center gap-3">
                 <button type="button" onClick={onDetail} aria-label={`Lihat foto ${titleOf(entry)}`}
-                    className="flex h-28 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[20px] bg-stone-100 text-ink/30 sm:w-32">
+                    className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-stone-100 text-stone-400">
                     {entry.hasImage
                         ? <img src={imageUrl(entry)} alt="" loading="lazy" className="h-full w-full object-cover" />
-                        : <Icon name="image" className="h-8 w-8" />}
+                        : <Icon name="image" className="h-5 w-5" />}
                 </button>
-                <div className="min-w-0 flex-1 self-center">
-                    <p className="truncate text-xs text-ink/45">{entry.issuer}</p>
-                    <h2 className="truncate font-medium">{titleOf(entry)}</h2>
-                    <p className="truncate text-xl font-semibold tracking-wide tabular-nums">
-                        {entry.number ? (shown ? entry.number : maskNumber(entry.number)) : '–'}
-                    </p>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-ink/50">
-                        <span>s.d. {formatDate(entry.expiry)}</span>
-                        <Badge expiry={entry.expiry} />
-                    </div>
+                <div className="min-w-0 flex-1">
+                    <h2 className="truncate font-semibold">{titleOf(entry)}</h2>
+                    <p className="truncate text-sm text-stone-500">{category || 'Tanpa kategori'}</p>
                 </div>
+                <Badge expiry={entry.expiry} />
+            </div>
+            <div className="flex items-center justify-between gap-2">
+                <p className="truncate text-xl font-semibold tracking-wide tabular-nums">
+                    {entry.number ? (shown ? entry.number : maskNumber(entry.number)) : '–'}
+                </p>
+                <IconButton icon={shown ? 'eyeOff' : 'eye'} label={shown ? 'Tutup nomor' : 'Tampilkan nomor'} onClick={() => setShown(!shown)} />
+            </div>
+            <div className="flex items-center gap-1 border-t border-stone-100 pt-2">
+                <span className="mr-auto text-xs text-stone-500">s.d. {formatDate(entry.expiry)}</span>
+                <IconButton icon="detail" label="Detail" onClick={onDetail} />
+                <IconButton icon="edit" label="Edit" onClick={onEdit} />
+                <IconButton icon="trash" label="Hapus" onClick={onDelete} danger />
             </div>
             <CopyButtons entry={entry} />
         </article>
@@ -95,7 +94,7 @@ function Detail({ entry, category, onClose, onEdit }: {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    const rows = [['Bank / Penerbit', entry.issuer || '–'], ['Kategori', category || '–'], ['Berlaku sampai', formatDate(entry.expiry)]];
+    const rows = [['Kategori', category || '–'], ['Berlaku sampai', formatDate(entry.expiry)]];
 
     return (
         <Modal label={`Detail ${titleOf(entry)}`} onClose={onClose}>
